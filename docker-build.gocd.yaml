@@ -1,0 +1,43 @@
+
+format_version: 10
+
+pipelines:
+  docker-build-pipeline:
+    group: docker-demo
+
+    materials:
+      app-repo:
+        git: https://github.com/puttamoses/dockerfiles-for-testing.git
+        branch: main
+
+    stages:
+      - build-and-push:
+          jobs:
+            docker-build:
+              tasks:
+                - exec:
+                    command: docker
+                    arguments:
+                      - build
+                      - -t
+                      - myapp:v1
+                      - .
+
+                - exec:
+                    command: docker
+                    arguments:
+                      - tag
+                      - myapp:v1
+                      - "#{DOCKERHUB_USERNAME}/myapp:v1"
+
+                - exec:
+                    command: /bin/bash
+                    arguments:
+                      - -c
+                      - 'echo "$DOCKERHUB_PASSWORD" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin'
+
+                - exec:
+                    command: docker
+                    arguments:
+                      - push
+                      - "#{DOCKERHUB_USERNAME}/myapp:v1"
