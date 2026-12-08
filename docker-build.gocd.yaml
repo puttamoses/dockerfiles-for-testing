@@ -11,9 +11,9 @@ pipelines:
         branch: main
 
     stages:
-      - build-and-push:
+      - docker-build:
           jobs:
-            docker-build:
+            build-image:
               tasks:
                 - exec:
                     command: docker
@@ -22,22 +22,3 @@ pipelines:
                       - -t
                       - myapp:v1
                       - .
-
-                - exec:
-                    command: docker
-                    arguments:
-                      - tag
-                      - myapp:v1
-                      - "#{DOCKERHUB_USERNAME}/myapp:v1"
-
-                - exec:
-                    command: /bin/bash
-                    arguments:
-                      - -c
-                      - 'echo "$DOCKERHUB_PASSWORD" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin'
-
-                - exec:
-                    command: docker
-                    arguments:
-                      - push
-                      - "#{DOCKERHUB_USERNAME}/myapp:v1"
