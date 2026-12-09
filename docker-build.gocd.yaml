@@ -4,6 +4,9 @@ pipelines:
   docker-build-pipeline:
     group: docker-demo
 
+    environment_variables:
+      DOCKERHUB_USERNAME: mosesputta
+
     materials:
       app-repo:
         git: https://github.com/puttamoses/dockerfiles-for-testing.git
