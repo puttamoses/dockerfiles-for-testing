@@ -1,11 +1,19 @@
 format_version: 10
 
+environments:
+  docker-env:
+    pipelines:
+      - docker-build-pipeline
+
 pipelines:
   docker-build-pipeline:
     group: docker-demo
 
     environment_variables:
       DOCKERHUB_USERNAME: mosesputta
+
+    secure_variables:
+      DOCKERHUB_PASSWORD: <encrypted_value>
 
     materials:
       app-repo:
