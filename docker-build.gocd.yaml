@@ -1,0 +1,45 @@
+format_version: 10
+
+pipelines:
+  docker-build-pipeline:
+    group: docker-demo
+    label_template: "${COUNT}"
+    materials:
+      app-repo:
+        git: https://github.com/puttamoses/dockerfiles-for-testing.git
+        branch: main
+    environment_variables:
+      DOCKERHUB_USERNAME: "{{SECRET:[aws][dockerhub-user]}}"
+      DOCKERHUB_PASSWORD: "{{SECRET:[aws][dockerhub-token]}}"
+    stages:
+      - docker-build:
+          clean_workspace: true
+          jobs:
+            build-flask-ui:
+              tasks:
+                - exec:
+                    command: /bin/bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+                        cd flask-ui/flask-ui
+                        echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                        docker build -t "$DOCKERHUB_USERNAME/flask-ui:$GO_PIPELINE_COUNTER" -t "$DOCKERHUB_USERNAME/flask-ui:latest" .
+                        docker push "$DOCKERHUB_USERNAME/flask-ui:$GO_PIPELINE_COUNTER"
+                        docker push "$DOCKERHUB_USERNAME/flask-ui:latest"
+                        docker logout
+            build-nginx-ui:
+              tasks:
+                - exec:
+                    command: /bin/bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+                        cd nginx-ui/nginx-ui
+                        echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                        docker build -t "$DOCKERHUB_USERNAME/nginx-ui:$GO_PIPELINE_COUNTER" -t "$DOCKERHUB_USERNAME/nginx-ui:latest" .
+                        docker push "$DOCKERHUB_USERNAME/nginx-ui:$GO_PIPELINE_COUNTER"
+                        docker push "$DOCKERHUB_USERNAME/nginx-ui:latest"
+                        docker logout
