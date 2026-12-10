@@ -22,4 +22,4 @@ pipelines:
                       - |
                         set -e
                         test -n "$DOCKERHUB_USERNAME" && echo "username received"
-                        test -n "$DOCKERHUB_PASSWORD" && echo "token received, length ${#DOCKERHUB_PASSWORD}"
+                        test -n "$DOCKERHUB_PASSWORD" && echo "token received, length $(printf %s "$DOCKERHUB_PASSWORD" | wc -c)"
